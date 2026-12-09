@@ -39,9 +39,11 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
   * Velociraptor demo with persistency if hand tracking is lost: [live demo](https://webar.rocks/demos/hand/demos/objectManip4/), [source code](/demos/objectManip4)
 
 * 3D Model:
-  * Watch: [live demo](https://ntut_vto.zeabur.app/demos/VTOWatchOnly/index.html), [source code](/dev/model3D/watchDw/)
+  * Watch: [live demo](https://ntutvtolab742-production.up.railway.app/demos/VTOWatchOnly/index.html), [source code](/dev/model3D/watchDw/)
 
 ## Hosting
+
+本專案部署於 Railway：`https://ntutvtolab742-production.up.railway.app/`（部署分支：`railway`）。實驗進入頁皆以根目錄相對路徑提供，例如 `/s10_vto_A.html`、`/s11_start.html`、`/s12_start.html`。影片目前仍由 `https://ntut-vto-video.zeabur.app/` 提供（`demos/VTOWatchOnly/main.js` 的 `playVideo`）。
 
 You need to host the library through a HTTPS server. Indeed, the webcam JavaScript API requires that. For development purpose, you can use a local server with a self-signed certificate.
 
