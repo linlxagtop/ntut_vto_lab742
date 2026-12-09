@@ -2572,18 +2572,56 @@
 			const URL = self.URL || self.webkitURL;
 			let sourceURI = source.uri || '';
 			let isObjectURL = false;
+			let texturePromise;
 
 			if ( source.bufferView !== undefined ) {
 
 				// Load binary image data from bufferView, if provided.
-				sourceURI = parser.getDependency( 'bufferView', source.bufferView ).then( function ( bufferView ) {
+				// LAB742: 不使用 blob: URL —— 主機的 Content-Security-Policy（img-src / connect-src）未允許 blob:，
+				// 會導致 GLB 內嵌貼圖載入失敗。ImageBitmapLoader 情況直接以 createImageBitmap 解碼 Blob；
+				// TextureLoader（Safari / Firefox）情況改用 data: URL（img-src 已允許 data:）。
+				sourceURI = 'bufferView:' + source.bufferView;
+				texturePromise = parser.getDependency( 'bufferView', source.bufferView ).then( function ( bufferView ) {
 
-					isObjectURL = true;
 					const blob = new Blob( [ bufferView ], {
 						type: source.mimeType
 					} );
-					sourceURI = URL.createObjectURL( blob );
-					return sourceURI;
+
+					if ( loader.isImageBitmapLoader === true ) {
+
+						return createImageBitmap( blob, Object.assign( {}, loader.options, {
+							colorSpaceConversion: 'none'
+						} ) ).then( function ( imageBitmap ) {
+
+							const texture = new THREE.Texture( imageBitmap );
+							texture.needsUpdate = true;
+							return texture;
+
+						} );
+
+					}
+
+					return new Promise( function ( resolve, reject ) {
+
+						const reader = new FileReader();
+						reader.onload = function () {
+
+							resolve( reader.result );
+
+						};
+
+						reader.onerror = reject;
+						reader.readAsDataURL( blob );
+
+					} ).then( function ( dataURL ) {
+
+						return new Promise( function ( resolve, reject ) {
+
+							loader.load( dataURL, resolve, undefined, reject );
+
+						} );
+
+					} );
 
 				} );
 
@@ -2593,7 +2631,7 @@
 
 			}
 
-			const promise = Promise.resolve( sourceURI ).then( function ( sourceURI ) {
+			const promise = ( texturePromise || Promise.resolve( sourceURI ).then( function ( sourceURI ) {
 
 				return new Promise( function ( resolve, reject ) {
 
@@ -2615,7 +2653,7 @@
 
 				} );
 
-			} ).then( function ( texture ) {
+			} ) ).then( function ( texture ) {
 
 				// Clean up resources and configure THREE.Texture.
 				if ( isObjectURL === true ) {
