@@ -488,8 +488,22 @@
         const urlParams = new URLSearchParams(window.location.search);
         const gParam = urlParams.get('g');
         const surveyLink = document.getElementById('surveyLink');
-        
-        if (gParam === 'av') {
+
+        // study10 八種情境：各自對應 SurveyCake 問卷的 aka_exp 參數
+        const study10SurveyLinks = {
+          A: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_1',    // 情境一 AR＋Avatar 擬真高低
+          B: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_2',    // 情境二 AR＋Avatar 擬真平直
+          nasr: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_3', // 情境三 AR＋eWOM 敘事自我指涉
+          ansr: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_4', // 情境四 AR＋eWOM 分析自我指涉
+          C: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_5',    // 情境五 AR＋Avatar 3D平直
+          D: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_6',    // 情境六 AR＋Avatar 擬真高低
+          hsd: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_7',   // 情境七 AR＋eWOM 高社會解釋距離
+          lsd: 'https://www.surveycake.com/s/70Vov?aka_exp=ans_8'   // 情境八 AR＋eWOM 低社會解釋距離
+        };
+
+        if (urlParams.get('s') === '10' && study10SurveyLinks[gParam]) {
+          surveyLink.href = study10SurveyLinks[gParam];
+        } else if (gParam === 'av') {
           surveyLink.href = 'https://2057.api.gosu.bar/customize/Survey113d2';
         } else {
           // 若是 ew 或無 g 參數，使用預設連結
