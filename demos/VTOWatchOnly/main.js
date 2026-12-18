@@ -213,6 +213,17 @@ const marqueeData = {
 }
 
 // 影片數據結構，根據 gParam 和 color 映射到特定的影片 ID
+//
+// 【影片檔案位置】影片放在本站的 /demos/VTOWatchOnly/assets/video/（VIDEO_BASE_PATH），
+// 這個資料夾是主機的掛載路徑，已列入 .gitignore，不隨 git 部署，需另外上傳。
+// playVideo() 會載入 /demos/VTOWatchOnly/assets/video/<影片ID>.mp4。新增影片的步驟：
+//   1) 把 <影片ID>.mp4 上傳到主機的掛載資料夾（檔名要與 ID 完全相同，大小寫也要一致）
+//   2) 把影片 ID 加進下面的 availableVideos（沒列入的 ID 會改播 default）
+//   3) 需要依組別或錶款切換的話，在對應的 gParam 物件加上 color → 影片ID
+// 完整對照表（study/g/color → 影片檔）請見根目錄 README.md 的「影片檔案（不進 git，另行上傳）」一節。
+// 影片根路徑（絕對路徑，讓根目錄進入頁與 demos/VTOWatchOnly/ 下的頁面都能正確載入）
+const VIDEO_BASE_PATH = '/demos/VTOWatchOnly/assets/video/';
+
 const videoData = {
   // 可用的影片列表
   availableVideos: [
@@ -318,8 +329,8 @@ function playVideo(videoId = 'Welcome_High') {
     // 檢查videoId是否在可用列表中，若不在則使用預設值
     const validVideoId = videoData.availableVideos.includes(videoId) ? videoId : videoData.default;
     
-    // 設置影片來源並加載
-    videoPlayer.src = `https://ntut-vto-video.zeabur.app/${encodeURIComponent(validVideoId)}.mp4`;
+    // 設置影片來源並加載（影片放在主機掛載的 assets/video/，不在 git 裡，見 videoData 上方說明）
+    videoPlayer.src = `${VIDEO_BASE_PATH}${encodeURIComponent(validVideoId)}.mp4`;
     console.log('Play video:', videoPlayer.src);
     videoPlayer.load();
     

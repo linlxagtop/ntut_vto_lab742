@@ -17,3 +17,6 @@ node_modules
 reactThreeFiberDemos/dist
 *.mp4
 
+
+# Host-mounted video folder: keep out of deploys so server content is not overwritten
+demos/VTOWatchOnly/assets/video/

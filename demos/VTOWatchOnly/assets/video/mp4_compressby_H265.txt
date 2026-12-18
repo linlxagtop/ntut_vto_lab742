@@ -1,2 +1,0 @@
-ffmpeg -i Wi.AR+Avatar-TW-High.mp4 -c:v libx265 -crf 28 -tag:v hvc1 -c:a aac -movflags +faststart -vf "scale=468:688" Wi.AR+Avatar-TW-High_.mp4
-ffmpeg -i Wi.AR+Avatar-TW.zi.Lin-High.mp4 -c:v libx265 -crf 28 -tag:v hvc1 -c:a aac -movflags +faststart -vf "scale=468:688" Wi.AR+Avatar-TW.zi.Lin-High_.mp4

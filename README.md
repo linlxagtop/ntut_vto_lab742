@@ -24,7 +24,7 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
 | `study11/index_vto_avat.html` 或 `s11_vto_avat.html` | `avat` | `Wi.AR+Avatar-TW-High.mp4` | 右上角播放器比例 468:688 |
 | `study11/index_vto_avat_zilin.html` 或 `s11_vto_avat_zilin.html` | `avat_zilin` | `Wi.AR+Avatar-TW.zi.Lin-High.mp4` | 同上 |
 
-影片由 `https://ntut-vto-video.zeabur.app/` 載入。總覽頁：`demos/VTOWatchOnly/study11/index.html`。
+影片由 `/demos/VTOWatchOnly/assets/video/` 載入。總覽頁：`demos/VTOWatchOnly/study11/index.html`。
 
 ## Virtual Try-on ,object manipulation and 3D Model
 
@@ -43,7 +43,41 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
 
 ## Hosting
 
-本專案部署於 Railway：`https://ntutvtolab742-production.up.railway.app/`（部署分支：`railway`）。實驗進入頁皆以根目錄相對路徑提供，例如 `/s10_vto_A.html`、`/s11_start.html`、`/s12_start.html`。影片目前仍由 `https://ntut-vto-video.zeabur.app/` 提供（`demos/VTOWatchOnly/main.js` 的 `playVideo`）。
+本專案部署於 Railway：`https://ntutvtolab742-production.up.railway.app/`（部署分支：`railway`）。實驗進入頁皆以根目錄相對路徑提供，例如 `/s10_vto_A.html`、`/s11_start.html`、`/s12_start.html`。影片由本站 `/demos/VTOWatchOnly/assets/video/` 提供（`demos/VTOWatchOnly/main.js` 的 `VIDEO_BASE_PATH` 與 `playVideo`）。
+
+### 影片檔案（不進 git，另行上傳）
+
+`demos/VTOWatchOnly/assets/video/` 已列入 `.gitignore`，不隨 git 部署。這個資料夾是主機的掛載路徑，排除後部署時不會覆蓋主機上的影片。
+
+* **新增或更換影片**：把 `.mp4` 直接上傳到主機的掛載資料夾 `/demos/VTOWatchOnly/assets/video/`（網址 `https://ntutvtolab742-production.up.railway.app/demos/VTOWatchOnly/assets/video/<影片ID>.mp4`），不要 commit 進 repo。
+* **程式對應**：`demos/VTOWatchOnly/main.js` 的 `playVideo(videoId)` 會組出 `/demos/VTOWatchOnly/assets/video/${videoId}.mp4`（路徑定義在 `VIDEO_BASE_PATH`）。影片 ID 必須列在 `videoData.availableVideos`，否則改播預設的 `Welcome_High`。
+* **檔名**：檔名（不含 `.mp4`）必須與影片 ID 完全一致，大小寫也要相同。
+* 本機 `assets/video/` 內的 `.txt` 是轉檔指令筆記（轉 516×688、H.265 壓縮），同樣不進 git。
+
+#### 影片與 `main.js` `videoData` 對照表
+
+依 URL 參數 `s`（study）與 `g`（組別）挑選影片；有錶款的組別再依目前選的 `color` 對應。也可以用 `?v=<影片ID>` 直接指定影片。
+
+| Study (`s`) | 組別 `g`（`videoData` key） | 錶款 `color` → 影片檔 |
+| --- | --- | --- |
+| 1 | `uti`、`hed` | red → `ClassicCanterbury_High.mp4`，black → `ClassicGlasgow_High.mp4`，gold → `ClassicAuburn_High.mp4` |
+| 2、4 | `comm` | 同上（High 版） |
+| 3 | `high` | 同上（High 版） |
+| 3 | `low` | red → `ClassicCanterbury_Low.mp4`，black → `ClassicGlasgow_Low.mp4`，gold → `ClassicAuburn_Low.mp4` |
+| 5、6 | `v2026` | leather → `ClassicStMawes_leather.mp4`，happy → `ClassicSheffield_happy.mp4`，silver → `Petite_silver.mp4` |
+| 7、8 | `av`、`ew` | 同 `v2026` |
+| 9 | `nom` | 同 `v2026` |
+| 9 | `music` | leather → `ClassicStMawes_leather_mus.mp4`，happy → `ClassicSheffield_happy_mus.mp4`，silver → `Petite_silver_mus.mp4` |
+| 10 | `A` | red → `A1.mp4`，gblue → `A2.mp4`，leather → `A3.mp4` |
+| 10 | `B` | red → `B1.mp4`，gblue → `B2.mp4`，leather → `B3.mp4` |
+| 10 | `C` | red → `C1.mp4`，gblue → `C2.mp4`，leather → `C3.mp4` |
+| 10 | `D` | red → `D1.mp4`，gblue → `D2.mp4`，leather → `D3.mp4` |
+| 11 | `avat` | 固定 `Wi.AR+Avatar-TW-High.mp4`（不隨錶款切換） |
+| 11 | `avat_zilin` | 固定 `Wi.AR+Avatar-TW.zi.Lin-High.mp4`（不隨錶款切換） |
+| — | `default` | `Welcome_High.mp4`（ID 無效或沒有對應時使用） |
+
+其他列在 `availableVideos`、但目前沒有組別引用的檔案：`Welcome_Low`、`AW`、`BW`、`CW`，可用 `?v=` 直接播放。
+注意：本機 `assets/video/` 目前沒有 `Classic*_High/Low` 與 `Welcome_*`（含預設影片 `Welcome_High`），主機的掛載資料夾也要放這些檔案，否則這些組別會播不出影片。
 
 You need to host the library through a HTTPS server. Indeed, the webcam JavaScript API requires that. For development purpose, you can use a local server with a self-signed certificate.
 
