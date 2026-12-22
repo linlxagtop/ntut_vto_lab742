@@ -74,9 +74,8 @@ const _settings = {
   //modelURL: 'assets/watchDw_black_low.glb',
   //modelOffset: [0.076, -0.916, -0.504],
   
-  modelQuaternion: [0,0,0,1], // Format: X,Y,Z,W (and not W,X,Y,Z like Blender)
-  // 繞錶面法線轉 180 度：模型的 12 點原本朝拇指側，轉為朝小指側（study11、study12 使用）
-  modelQuaternionFlipped: [0,0,1,0],
+  // 繞錶面法線轉 180 度：模型的 12 點原本朝拇指側，轉為朝小指側（所有 study 共用）
+  modelQuaternion: [0,0,1,0], // Format: X,Y,Z,W (and not W,X,Y,Z like Blender)
 
   // debug flags:
   debugDisplayLandmarks: false,
@@ -1055,11 +1054,6 @@ function handleUrlParameters() {
     _settings.currentStudy = 'study12';
   } else {
     _settings.currentStudy = 'study01'; // 預設使用study01
-  }
-
-  // study11、study12 修正手錶上下顛倒，其他 study 維持原方向
-  if (isStudy11Or12()) {
-    _settings.modelQuaternion = _settings.modelQuaternionFlipped;
   }
 
   // 處理Group參數 g
