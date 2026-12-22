@@ -107,7 +107,7 @@
   <div class="container">
     <h1>實驗流程說明</h1>
     <p style="text-align: left;">
-      親愛的顧客您好，非常感謝您的光臨。接下來您將進入到三款手錶廣告情境，請您在觀看結束後，依照自己的真實感受，完成問卷填寫。謝謝您的參與！<br>
+      親愛的顧客您好，非常感謝您的光臨，接下來您將進入手錶廣告情境，您可以點選螢幕下方三個不同顏色的圓圈，切換觀看各則廣告。請在完整觀看廣告之後，接續填寫匿名之學術問卷，所有題目並無標準答案，請依照您的真實感受進行填答，謝謝您的參與！<br>
     </p>
     <button class="start-btn" onclick="startExperiment()">繼續</button>
   </div>
@@ -115,8 +115,14 @@
   <script>
     function startExperiment() {
       const pages = [
-        "../vto10.html?s=8&g=av&res=materials",
-        "../vto10.html?s=8&g=ew&c=1&res=materials"
+        "index_vto_A.html",
+        "index_vto_B.html",
+        "index_vto_nasr.html",
+        "index_vto_ansr.html",
+        "index_vto_C.html",
+        "index_vto_D.html",
+        "index_vto_hsd.html",
+        "index_vto_lsd.html"
       ];
       const randomIndex = Math.floor(Math.random() * pages.length);
       const selectedPage = pages[randomIndex];
