@@ -26,6 +26,8 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
 
 影片由 `/demos/VTOWatchOnly/assets/video/` 載入。總覽頁：`demos/VTOWatchOnly/study11/index.html`。
 
+Study11 與 Study12（`vto12.html?s=12&g=...&res=materials`，情境與媒體同 Study11）的手錶模型定義在 `main.js` 的 `watchModelsMaterialsOr`：red → `watchOr_red.glb`，gblue → `watchOr_gblue.glb`，leather → `watchOr_leather.glb`。其他使用 `res=materials` 的 study 仍使用 `watchModelsMaterials`。
+
 ## Virtual Try-on ,object manipulation and 3D Model
 
 * Hand VTO:
@@ -72,8 +74,8 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
 | 10 | `B` | red → `B1.mp4`，gblue → `B2.mp4`，leather → `B3.mp4` |
 | 10 | `C` | red → `C1.mp4`，gblue → `C2.mp4`，leather → `C3.mp4` |
 | 10 | `D` | red → `D1.mp4`，gblue → `D2.mp4`，leather → `D3.mp4` |
-| 11 | `avat` | 固定 `Wi.AR+Avatar-TW-High.mp4`（不隨錶款切換） |
-| 11 | `avat_zilin` | 固定 `Wi.AR+Avatar-TW.zi.Lin-High.mp4`（不隨錶款切換） |
+| 11、12 | `avat` | 固定 `Wi.AR+Avatar-TW-High.mp4`（不隨錶款切換） |
+| 11、12 | `avat_zilin` | 固定 `Wi.AR+Avatar-TW.zi.Lin-High.mp4`（不隨錶款切換） |
 | — | `default` | `Welcome_High.mp4`（ID 無效或沒有對應時使用） |
 
 其他列在 `availableVideos`、但目前沒有組別引用的檔案：`Welcome_Low`、`AW`、`BW`、`CW`，可用 `?v=` 直接播放。

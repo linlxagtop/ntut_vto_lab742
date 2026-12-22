@@ -102,6 +102,12 @@ const _settings = {
     'gblue': 'assets/watchDw_gblue.glb',
     'leather': 'assets/watchDw_leather.glb'
   },
+  // study11、study12 專用模型（s=11、s=12）
+  watchModelsMaterialsOr: {
+    'red': 'assets/watchOr_red.glb',
+    'gblue': 'assets/watchOr_gblue.glb',
+    'leather': 'assets/watchOr_leather.glb'
+  },
   currentWatchColor: 'red', // 預設款式
   currentStudy: '',
   currentGroup: ''
@@ -315,7 +321,7 @@ const videoData = {
     gblue: 'D2',
     leather: 'D3'
   },
-  // study11 虛擬人影片（每組固定一支，不隨錶款切換）
+  // study11、study12 虛擬人影片（每組固定一支，不隨錶款切換）
   avat: 'Wi.AR+Avatar-TW-High',
   avat_zilin: 'Wi.AR+Avatar-TW.zi.Lin-High',
   // 預設影片
@@ -372,18 +378,23 @@ const musicData = {
   silver: 'assets/music/EasyAndFun_mus.mp3'
 };
 
-// study11 音樂情境：每組固定一首，不隨錶款切換
+// study11（s=11）與 study12（s=12）的四個情境、媒體與模型相同，差別只在前後測流程
+function isStudy11Or12() {
+  return _settings.currentStudy === 'study11' || _settings.currentStudy === 'study12';
+}
+
+// study11、study12 音樂情境：每組固定一首，不隨錶款切換
 const study11MusicData = {
   mu: 'assets/music/Wi.AR+Audio-TW-High.mp3',
   mu_zilin: 'assets/music/Wi.AR+Audio-TW-zilin-High.mp3'
 };
 
 function isStudy11AvatarGroup(gParam) {
-  return _settings.currentStudy === 'study11' && (gParam === 'avat' || gParam === 'avat_zilin');
+  return isStudy11Or12() && (gParam === 'avat' || gParam === 'avat_zilin');
 }
 
 function isStudy11MusicGroup(gParam) {
-  return _settings.currentStudy === 'study11' && (gParam === 'mu' || gParam === 'mu_zilin');
+  return isStudy11Or12() && (gParam === 'mu' || gParam === 'mu_zilin');
 }
 
 function getStudy11VideoId(gParam) {
@@ -399,7 +410,7 @@ function playMusic(color) {
     return;
   }
   let path = musicData[color] || musicData.leather;
-  if (_settings.currentStudy === 'study11') {
+  if (isStudy11Or12()) {
     path = study11MusicData[_settings.currentGroup];
   }
   if (!path) {
@@ -699,7 +710,7 @@ function hide_instructions(){
     // 播放對應的影片
     _isVideoStarted = playVideo(videoId);
   }
-  else if (studyParam === '11' && isStudy11AvatarGroup(gParam)) {
+  else if (isStudy11AvatarGroup(gParam)) {
     _isVideoStarted = playVideo(getStudy11VideoId(gParam));
   }
   // 其他情況不需要影片
@@ -733,9 +744,9 @@ function hide_instructions(){
     }
   }
   
-  // 3. 處理跑馬燈顯示（study11 四組皆不使用跑馬燈）
+  // 3. 處理跑馬燈顯示（study11、study12 四組皆不使用跑馬燈）
   const scrollingText = document.getElementById('scrollingText');
-  if (studyParam === '11') {
+  if (isStudy11Or12()) {
     if (scrollingText) scrollingText.style.display = 'none';
     _isMarqueeShown = true;
   } else if (_settings.marqueeState) {
@@ -775,7 +786,7 @@ function hide_instructions(){
     playMusic(color);
   }
   */
-  if (studyParam === '11' && isStudy11MusicGroup(gParam) && !_isMusicStarted) {
+  if (isStudy11MusicGroup(gParam) && !_isMusicStarted) {
     playMusic(color);
     _isMusicStarted = true;
   }
@@ -848,9 +859,9 @@ function callbackTrack(detectState){
       }
     }
     
-    // 跑馬燈顯示處理（只在第一次觸發時載入內容；study11 不使用）
+    // 跑馬燈顯示處理（只在第一次觸發時載入內容；study11、study12 不使用）
     const scrollingText = document.getElementById('scrollingText');
-    if (currentStudy === 'study11') {
+    if (isStudy11Or12()) {
       if (scrollingText) scrollingText.style.display = 'none';
       _isMarqueeShown = true;
     } else if (_settings.marqueeState) {
@@ -955,7 +966,7 @@ function changeWatchColor(color) {
     _isVideoStarted = playVideo(videoId);
   }
   else if (isStudy11AvatarGroup(gParam)) {
-    // study11 虛擬人影片固定，切換錶款不重播
+    // study11、study12 虛擬人影片固定，切換錶款不重播
     if (!_isVideoStarted) {
       _isVideoStarted = playVideo(getStudy11VideoId(gParam));
     }
@@ -995,7 +1006,10 @@ function handleUrlParameters() {
     currentModelSet = _settings.watchModelsLow;
     _settings.modelScale = 3.5;
   } else if(resource === 'materials') {
-    currentModelSet = _settings.watchModelsMaterials;
+    // study11、study12 使用 Or 模型，其他 study 維持原模型
+    currentModelSet = ['11', '12'].includes(urlParams.get('s'))
+      ? _settings.watchModelsMaterialsOr
+      : _settings.watchModelsMaterials;
     _settings.modelScale = 1.3 * 1.462;
   } else {
     resource = 'high';
@@ -1035,7 +1049,9 @@ function handleUrlParameters() {
     _settings.currentStudy = 'study10';
   } else if (studyParam === '11') {
     _settings.currentStudy = 'study11';
-  }  else {
+  } else if (studyParam === '12') {
+    _settings.currentStudy = 'study12';
+  } else {
     _settings.currentStudy = 'study01'; // 預設使用study01
   }
 
@@ -1043,9 +1059,9 @@ function handleUrlParameters() {
   _settings.currentGroup = urlParams.get('g'); // 例如 'uti' 或 'hed' 或 'comm' 或 'v2026'
   const gParam = _settings.currentGroup;
   
-  // 處理跑馬燈參數 c（study11 四組皆不使用跑馬燈）
+  // 處理跑馬燈參數 c（study11、study12 四組皆不使用跑馬燈）
   const commentId = urlParams.get('c');
-  _settings.marqueeState = studyParam === '11' ? null : (commentId ? commentId : null);
+  _settings.marqueeState = isStudy11Or12() ? null : (commentId ? commentId : null);
   
   // 處理影片參數 v
   const videoId = urlParams.get('v');
@@ -1067,11 +1083,11 @@ function handleUrlParameters() {
     _settings.currentWatchColor = 'red';
     if (videoPlayer) videoPlayer.style.display = 'block';
   }
-  else if (studyParam === '11' && (gParam === 'avat' || gParam === 'avat_zilin')) {
+  else if (isStudy11AvatarGroup(gParam)) {
     _settings.currentWatchColor = 'red';
     if (videoPlayer) videoPlayer.style.display = 'block';
   }
-  else if (studyParam === '11') {
+  else if (isStudy11Or12()) {
     _settings.currentWatchColor = 'red';
     if (videoPlayer) videoPlayer.style.display = 'none';
   }
@@ -1265,7 +1281,7 @@ function startCountdownTimer() {
 }
 
 window.addEventListener('load', function () {
-  // 有載入 study11/camera-permission.js 的頁面（vto11.html）需先取得相機權限才啟動 AR
+  // 有載入 camera-permission.js 的頁面（vto11.html、vto12.html）需先取得相機權限才啟動 AR
   if (typeof ensureCameraPermission === 'function') {
     ensureCameraPermission().then(main);
   } else {
