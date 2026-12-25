@@ -705,10 +705,22 @@ function confirm_instructions(){
     return;
   }
   unlock_media();
-  // 開始體驗前先不顯示影片播放器，由 playVideo() 顯示
+  // 有影片的組別按 OK 時才顯示播放器
   const videoPlayer = document.getElementById('videoPlayer');
-  if (videoPlayer) videoPlayer.style.display = 'none';
+  if (videoPlayer) videoPlayer.style.display = getConfirmVideoId() ? 'block' : 'none';
   close_instructions();
+}
+
+// study10、11、12 目前組別對應的影片 ID；沒有影片的組別（評論組、音樂組）回傳 null
+function getConfirmVideoId(){
+  const gParam = _settings.currentGroup;
+  if (isStudy11AvatarGroup(gParam)) {
+    return getStudy11VideoId(gParam);
+  }
+  if (_settings.currentStudy === 'study10' && videoData[gParam]) {
+    return videoData[gParam][_settings.currentWatchColor] || null;
+  }
+  return null;
 }
 
 // 在點擊事件中對播放器呼叫一次 play()，讓瀏覽器（尤其 iOS / Safari）允許之後由程式有聲播放。
@@ -721,12 +733,7 @@ function unlock_media(){
     player = document.getElementById('musicPlayer');
     src = study11MusicData[gParam];
   } else {
-    let videoId = null;
-    if (isStudy11AvatarGroup(gParam)) {
-      videoId = getStudy11VideoId(gParam);
-    } else if (_settings.currentStudy === 'study10' && videoData[gParam]) {
-      videoId = videoData[gParam][_settings.currentWatchColor];
-    }
+    const videoId = getConfirmVideoId();
     if (videoId) {
       player = document.getElementById('videoPlayer');
       src = `${VIDEO_BASE_PATH}${encodeURIComponent(videoId)}.mp4`;
@@ -1158,14 +1165,12 @@ function handleUrlParameters() {
   }
   else if ( studyParam === '10') {
     _settings.currentWatchColor = 'red';
-    if (videoPlayer) videoPlayer.style.display = 'block';
-  }
-  else if (isStudy11AvatarGroup(gParam)) {
-    _settings.currentWatchColor = 'red';
-    if (videoPlayer) videoPlayer.style.display = 'block';
+    // 預設不顯示播放器，按 OK 時才依組別顯示（confirm_instructions）
+    if (videoPlayer) videoPlayer.style.display = 'none';
   }
   else if (isStudy11Or12()) {
     _settings.currentWatchColor = 'red';
+    // 預設不顯示播放器，虛擬人組按 OK 時才顯示（confirm_instructions）
     if (videoPlayer) videoPlayer.style.display = 'none';
   }
   else {
