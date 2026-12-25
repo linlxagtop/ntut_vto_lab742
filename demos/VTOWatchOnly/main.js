@@ -8,7 +8,9 @@ main.js 程式結構簡要（含呼叫順序）
    （add_softOccluder），再載入手錶模型（load_model）。
 ＊4) 執行期：每幀由 callbackTrack(detectState) 驅動偵測狀態與互動流程，必要時觸發
    UI/內容更新（如 hide_instructions、playVideo、updateMarqueeText、updateWatchDescription）。
-   ＊ hide_instructions() 隱藏手臂姿勢提示 尤其重要，偵測到手臂開始VTO體驗時，連鎖觸發實驗情境的所有動作，如以下設定：
+   ＊ study10、11、12：提示圖需按 OK（confirm_instructions）才關閉並解鎖影音，之後偵測到手臂才開始體驗；
+     其他 study：偵測到手臂或按 OK 時，由 hide_instructions() 關閉提示並開始體驗。
+   ＊ start_experience() 尤其重要，開始VTO體驗時，連鎖觸發實驗情境的所有動作，如以下設定：
    playVideo 播放影片
    playMusic 播放背景音樂
    updateMarqueeText 更新跑馬燈文字
@@ -464,6 +466,7 @@ const _states = {
 };
 let _state = _states.notLoaded;
 let _isInstructionsHidden = false;
+let _isExperienceStarted = false;
 
 // 將 three 對象設為全局變量
 let threeStuff = null;
@@ -670,18 +673,81 @@ function hide_loading(){
   }
 }
 
-// 偵測到手臂開始VTO體驗
-function hide_instructions(){
+// 關閉手臂姿勢提示圖
+function close_instructions(){
   const domInstructions = document.getElementById('instructions');
-  if (!domInstructions){
-    return;
+  if (!domInstructions || _isInstructionsHidden){
+    return false;
   }
   domInstructions.style.opacity = 0;
   _isInstructionsHidden = true;
   setTimeout(function(){
     domInstructions.parentNode.removeChild(domInstructions);
   }, 800);
-  
+  return true;
+}
+
+// 關閉提示圖並立即開始體驗（study10、11、12 以外的 study）
+function hide_instructions(){
+  if (close_instructions()){
+    start_experience();
+  }
+}
+
+// study10、11、12 的提示圖需由使用者按 OK 才關閉
+function isInstructionsConfirmRequired(){
+  return ['study10', 'study11', 'study12'].includes(_settings.currentStudy);
+}
+
+// study10、11、12 的 OK 按鈕：解鎖影音並關閉提示圖，之後偵測到手臂才開始體驗
+function confirm_instructions(){
+  if (_isInstructionsHidden){
+    return;
+  }
+  unlock_media();
+  // 開始體驗前先不顯示影片播放器，由 playVideo() 顯示
+  const videoPlayer = document.getElementById('videoPlayer');
+  if (videoPlayer) videoPlayer.style.display = 'none';
+  close_instructions();
+}
+
+// 在點擊事件中對播放器呼叫一次 play()，讓瀏覽器（尤其 iOS / Safari）允許之後由程式有聲播放。
+// 必須在點擊事件內同步執行，不可放進 setTimeout 或 Promise；緊接著 pause()，因此不會發出聲音。
+function unlock_media(){
+  const gParam = _settings.currentGroup;
+  let player = null;
+  let src = '';
+  if (isStudy11MusicGroup(gParam)) {
+    player = document.getElementById('musicPlayer');
+    src = study11MusicData[gParam];
+  } else {
+    let videoId = null;
+    if (isStudy11AvatarGroup(gParam)) {
+      videoId = getStudy11VideoId(gParam);
+    } else if (_settings.currentStudy === 'study10' && videoData[gParam]) {
+      videoId = videoData[gParam][_settings.currentWatchColor];
+    }
+    if (videoId) {
+      player = document.getElementById('videoPlayer');
+      src = `${VIDEO_BASE_PATH}${encodeURIComponent(videoId)}.mp4`;
+    }
+  }
+  if (!player || !src) {
+    return; // 此組別沒有影片或音樂
+  }
+  player.src = src;
+  const playPromise = player.play();
+  if (playPromise !== undefined) {
+    // 緊接著 pause() 會使 play() 以 AbortError 結束，屬預期行為
+    playPromise.catch(function (err) {
+      if (err.name !== 'AbortError') console.log('Media unlock failed:', err);
+    });
+  }
+  player.pause();
+}
+
+// 開始VTO體驗：連鎖觸發實驗情境的所有動作
+function start_experience(){
   // 執行 callbackTrack 中的必要動作
   const currentStudy = _settings.currentStudy;
   const urlParams = new URLSearchParams(window.location.search);
@@ -824,8 +890,18 @@ function callbackTrack(detectState){
   const gParam = _settings.currentGroup; // 例如 'uti' 或 'hed'
   const color = _settings.currentWatchColor || 'gold';
   if (detectState.isDetected) {
+    if (isInstructionsConfirmRequired()) {
+      // 尚未按 OK 前，偵測到手臂也不關閉提示、不開始體驗（含倒數）
+      if (!_isInstructionsHidden) {
+        return;
+      }
+      if (!_isExperienceStarted) {
+        _isExperienceStarted = true;
+        start_experience();
+      }
+    }
     // 隱藏手臂姿勢提示
-    if (!_isInstructionsHidden){
+    else if (!_isInstructionsHidden){
       hide_instructions();
     }
     
