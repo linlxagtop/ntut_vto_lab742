@@ -28,6 +28,14 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
 
 Study11 與 Study12（`vto12.html?s=12&g=...&res=materials`，情境與媒體同 Study11）的手錶模型定義在 `main.js` 的 `watchModelsMaterialsOr`：red → `watchOr_red.glb`，gblue → `watchOr_gblue.glb`，leather → `watchOr_leather.glb`。其他使用 `res=materials` 的 study 仍使用 `watchModelsMaterials`。
 
+### Study13（Study10＋載入進度條）
+
+Study13 複製自 Study10，八個情境、模型、影片與問卷連結皆相同，進入 `demos/VTOWatchOnly/vto13.html?s=13&g=...&res=materials`（根目錄 `s13_start.html` 隨機分派，`s13_vto_*.html` 指定情境）。差別是實驗前會顯示載入進度條，該組別的三款模型與影片全部下載完成後才能按 OK 開始；下載失敗會顯示「重新載入」按鈕。準備階段同時檢查相機權限（與 Study12 相同的提示列與重試），需取得權限才能開始。
+
+* `study13/preloader.js`：下載檔案與進度條。
+* `study13/camera-permission.js`：相機權限檢查與各平台開啟方式說明。
+* `vto13-sw.js`：播放時提供已下載的影片（Service Worker，只作用於 `vto13.html`）。瀏覽器不支援時改為直接串流。
+
 ## Virtual Try-on ,object manipulation and 3D Model
 
 * Hand VTO:
@@ -70,10 +78,10 @@ Study11 與 Study12（`vto12.html?s=12&g=...&res=materials`，情境與媒體同
 | 7、8 | `av`、`ew` | 同 `v2026` |
 | 9 | `nom` | 同 `v2026` |
 | 9 | `music` | leather → `ClassicStMawes_leather_mus.mp4`，happy → `ClassicSheffield_happy_mus.mp4`，silver → `Petite_silver_mus.mp4` |
-| 10 | `A` | red → `A1.mp4`，gblue → `A2.mp4`，leather → `A3.mp4` |
-| 10 | `B` | red → `B1.mp4`，gblue → `B2.mp4`，leather → `B3.mp4` |
-| 10 | `C` | red → `C1.mp4`，gblue → `C2.mp4`，leather → `C3.mp4` |
-| 10 | `D` | red → `D1.mp4`，gblue → `D2.mp4`，leather → `D3.mp4` |
+| 10、13 | `A` | red → `A1.mp4`，gblue → `A2.mp4`，leather → `A3.mp4` |
+| 10、13 | `B` | red → `B1.mp4`，gblue → `B2.mp4`，leather → `B3.mp4` |
+| 10、13 | `C` | red → `C1.mp4`，gblue → `C2.mp4`，leather → `C3.mp4` |
+| 10、13 | `D` | red → `D1.mp4`，gblue → `D2.mp4`，leather → `D3.mp4` |
 | 11、12 | `avat` | 固定 `Wi.AR+Avatar-TW-High.mp4`（不隨錶款切換） |
 | 11、12 | `avat_zilin` | 固定 `Wi.AR+Avatar-TW.zi.Lin-High.mp4`（不隨錶款切換） |
 | — | `default` | `Welcome_High.mp4`（ID 無效或沒有對應時使用） |

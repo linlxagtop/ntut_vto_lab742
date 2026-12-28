@@ -8,7 +8,7 @@ main.js 程式結構簡要（含呼叫順序）
    （add_softOccluder），再載入手錶模型（load_model）。
 ＊4) 執行期：每幀由 callbackTrack(detectState) 驅動偵測狀態與互動流程，必要時觸發
    UI/內容更新（如 hide_instructions、playVideo、updateMarqueeText、updateWatchDescription）。
-   ＊ study10、11、12：提示圖需按 OK（confirm_instructions）才關閉並解鎖影音，之後偵測到手臂才開始體驗；
+   ＊ study10、11、12、13：提示圖需按 OK（confirm_instructions）才關閉並解鎖影音，之後偵測到手臂才開始體驗；
      其他 study：偵測到手臂或按 OK 時，由 hide_instructions() 關閉提示並開始體驗。
    ＊ start_experience() 尤其重要，開始VTO體驗時，連鎖觸發實驗情境的所有動作，如以下設定：
    playVideo 播放影片
@@ -218,6 +218,28 @@ const marqueeData = {
       'gblue': 'study10/study10_Canterbury_lsd.json',
       'leather': 'study10/study10_Canterbury_lsd.json'
     },
+  },
+  'study13': {
+    'nasr': {
+      'red': 'study13/study13_Canterbury_nasr.json',
+      'gblue': 'study13/study13_Glasgow_nasr.json',
+      'leather': 'study13/study13_SaintMawes_nasr.json'
+    },
+    'ansr': {
+      'red': 'study13/study13_Canterbury_ansr.json',
+      'gblue': 'study13/study13_Canterbury_ansr.json',
+      'leather': 'study13/study13_Canterbury_ansr.json'
+    },
+    'hsd': {
+      'red': 'study13/study13_Canterbury_hsd.json',
+      'gblue': 'study13/study13_Canterbury_hsd.json',
+      'leather': 'study13/study13_Canterbury_hsd.json'
+    },
+    'lsd': {
+      'red': 'study13/study13_Canterbury_lsd.json',
+      'gblue': 'study13/study13_Canterbury_lsd.json',
+      'leather': 'study13/study13_Canterbury_lsd.json'
+    },
   }
 }
 
@@ -331,6 +353,10 @@ const videoData = {
   default: 'Welcome_High'
 };
 
+function getVideoUrl(videoId) {
+  return `${VIDEO_BASE_PATH}${encodeURIComponent(videoId)}.mp4`;
+}
+
 // 播放指定影片的函數
 function playVideo(videoId = 'Welcome_High') {
   const videoPlayer = document.getElementById('videoPlayer');
@@ -339,7 +365,7 @@ function playVideo(videoId = 'Welcome_High') {
     const validVideoId = videoData.availableVideos.includes(videoId) ? videoId : videoData.default;
     
     // 設置影片來源並加載（影片放在主機掛載的 assets/video/，不在 git 裡，見 videoData 上方說明）
-    videoPlayer.src = `${VIDEO_BASE_PATH}${encodeURIComponent(validVideoId)}.mp4`;
+    videoPlayer.src = getVideoUrl(validVideoId);
     console.log('Play video:', videoPlayer.src);
     videoPlayer.load();
     
@@ -380,6 +406,11 @@ const musicData = {
   happy: 'assets/music/IFeelFine_mus.mp3',
   silver: 'assets/music/EasyAndFun_mus.mp3'
 };
+
+// study13（s=13）的八個情境、媒體與模型和 study10（s=10）相同，差別只在 study13 有載入進度條
+function isStudy10Or13() {
+  return _settings.currentStudy === 'study10' || _settings.currentStudy === 'study13';
+}
 
 // study11（s=11）與 study12（s=12）的四個情境、媒體與模型相同，差別只在前後測流程
 function isStudy11Or12() {
@@ -480,6 +511,12 @@ function setFullScreen(cv){
 }
 
 
+// 頁面是否載入了 study13/preloader.js（目前只有 vto13.html）
+function hasPreloader(){
+  return typeof AssetPreloader !== 'undefined';
+}
+
+
 // entry point:
 function main(){
   handleUrlParameters();
@@ -528,6 +565,7 @@ function main(){
     handTrackerCanvas: handTrackerCanvas,
     debugDisplayLandmarks: _settings.debugDisplayLandmarks,
   }).then(start).catch(function(err){
+    if (hasPreloader()) AssetPreloader.fail(err);
     throw new Error(err);
   });
 } 
@@ -552,6 +590,25 @@ function setup_lighting(three){
 }
 
 
+// 載入 GLB；study13 已預先下載的模型直接由記憶體解析，不再經過網路
+function load_glb(url, manager, onLoad, onError){
+  const loader = new THREE.GLTFLoader(manager);
+  const data = hasPreloader() ? AssetPreloader.getModel(url) : null;
+  if (!data){
+    loader.load(url, onLoad, undefined, onError);
+    return;
+  }
+  manager.itemStart(url);
+  loader.parse(data, THREE.LoaderUtils.extractUrlBase(url), function(model){
+    onLoad(model);
+    manager.itemEnd(url);
+  }, function(err){
+    onError(err);
+    AssetPreloader.fail(err);
+  });
+}
+
+
 function load_model(threeLoadingManager){
   if (_state !== _states.running && _state !== _states.idle){
     return; // model is already loaded or state is busy or loading
@@ -562,7 +619,7 @@ function load_model(threeLoadingManager){
   HandTrackerThreeHelper.clear_threeObjects(false);
   
   // load new model:
-  new THREE.GLTFLoader(threeLoadingManager).load(_settings.modelURL, function(model){
+  load_glb(_settings.modelURL, threeLoadingManager, function(model){
     const me = model.scene.children[0]; // instance of THREE.Mesh
     me.scale.set(1, 1, 1);
     
@@ -606,7 +663,7 @@ function load_model(threeLoadingManager){
 
     _state = _states.running;
 
-  }, undefined, function (err) {
+  }, function (err) {
     console.error('GLTFLoader failed — check Network tab (status, bytes, URL). modelURL =', _settings.modelURL, err);
     _state = _states.idle;
   });
@@ -656,6 +713,7 @@ function hide_loading(){
   const domLoading = document.getElementById('loading');
   // Check if the loading element exists before trying to access its properties
   if (domLoading) {
+    if (hasPreloader()) AssetPreloader.finish();
     domLoading.style.opacity = 0;
     
     // Show the changeCamera wrapper when loading is complete
@@ -687,19 +745,19 @@ function close_instructions(){
   return true;
 }
 
-// 關閉提示圖並立即開始體驗（study10、11、12 以外的 study）
+// 關閉提示圖並立即開始體驗（study10、11、12、13 以外的 study）
 function hide_instructions(){
   if (close_instructions()){
     start_experience();
   }
 }
 
-// study10、11、12 的提示圖需由使用者按 OK 才關閉
+// study10、11、12、13 的提示圖需由使用者按 OK 才關閉
 function isInstructionsConfirmRequired(){
-  return ['study10', 'study11', 'study12'].includes(_settings.currentStudy);
+  return ['study10', 'study11', 'study12', 'study13'].includes(_settings.currentStudy);
 }
 
-// study10、11、12 的 OK 按鈕：解鎖影音並關閉提示圖，之後偵測到手臂才開始體驗
+// study10、11、12、13 的 OK 按鈕：解鎖影音並關閉提示圖，之後偵測到手臂才開始體驗
 function confirm_instructions(){
   if (_isInstructionsHidden){
     return;
@@ -711,13 +769,13 @@ function confirm_instructions(){
   close_instructions();
 }
 
-// study10、11、12 目前組別對應的影片 ID；沒有影片的組別（評論組、音樂組）回傳 null
+// study10、11、12、13 目前組別對應的影片 ID；沒有影片的組別（評論組、音樂組）回傳 null
 function getConfirmVideoId(){
   const gParam = _settings.currentGroup;
   if (isStudy11AvatarGroup(gParam)) {
     return getStudy11VideoId(gParam);
   }
-  if (_settings.currentStudy === 'study10' && videoData[gParam]) {
+  if (isStudy10Or13() && videoData[gParam]) {
     return videoData[gParam][_settings.currentWatchColor] || null;
   }
   return null;
@@ -736,7 +794,7 @@ function unlock_media(){
     const videoId = getConfirmVideoId();
     if (videoId) {
       player = document.getElementById('videoPlayer');
-      src = `${VIDEO_BASE_PATH}${encodeURIComponent(videoId)}.mp4`;
+      src = getVideoUrl(videoId);
     }
   }
   if (!player || !src) {
@@ -769,10 +827,10 @@ function start_experience(){
     // 播放對應的影片
     _isVideoStarted = playVideo(videoId);
   }
-  // 若study情境是3, 4, 7, 8, 9, 10，需要依照點選 color 更新 videoId 以播放不同影片
+  // 若study情境是3, 4, 7, 8, 9, 10, 13，需要依照點選 color 更新 videoId 以播放不同影片
   else if (studyParam === '3' || studyParam === '4' || 
     (studyParam === '7' && gParam === 'av') || (studyParam === '8' && gParam === 'av') || studyParam === '9'
-    || (studyParam === '10' && ['A', 'B', 'C', 'D'].includes(gParam)) ) {
+    || (isStudy10Or13() && ['A', 'B', 'C', 'D'].includes(gParam)) ) {
     // 根據 gParam 和 color 取得對應的影片 ID
     let videoId;
     if (videoData[gParam] && videoData[gParam][color]) {
@@ -805,7 +863,7 @@ function start_experience(){
     if ((currentStudy=='study01' || currentStudy=='study02' || 
       currentStudy=='study05' || currentStudy=='study05vn' || currentStudy=='study06' || 
       (studyParam === '7' && gParam === 'ew') || (studyParam === '8' && gParam === 'ew') || 
-      (studyParam === '10' && ['nasr', 'ansr', 'hsd', 'lsd'].includes(gParam)) 
+      (isStudy10Or13() && ['nasr', 'ansr', 'hsd', 'lsd'].includes(gParam)) 
       && watchDescription && currentWatchDescription)) {
       if (descriptionContainer) {
         descriptionContainer.style.display = 'block';
@@ -928,14 +986,14 @@ function callbackTrack(detectState){
         descriptionContainer.style.display = 'block';
       }
       _isWatchDescriptionShown = true;
-      // 只有study01, study02, study05, study06, study07, study08, study10(hsd, ansr, nasr, lsd)才顯示手錶描述
+      // 只有study01, study02, study05, study06, study07, study08, study10、13(hsd, ansr, nasr, lsd)才顯示手錶描述
       if (watchDescription && currentWatchDescription) { 
         if (currentStudy=='study01' || currentStudy=='study02') {
           // 確保挑色選項按鈕顯示，並設定 gold 按鈕預設被選中
           setActiveButton(document.getElementById('gold'));
         }
         if (currentStudy=='study05' || currentStudy=='study05vn' || currentStudy=='study06' || (currentStudy=='study07' && gParam === 'ew') || (currentStudy=='study08' && gParam === 'ew')
-          || (currentStudy === 'study10' && ['hsd', 'ansr', 'nasr', 'lsd'].includes(gParam))) {
+          || (isStudy10Or13() && ['hsd', 'ansr', 'nasr', 'lsd'].includes(gParam))) {
           // 確保挑色選項按鈕顯示，並設定 red 按鈕預設被選中
           setActiveButton(document.getElementById('red'));
         }
@@ -1010,7 +1068,7 @@ function changeWatchColor(color) {
   
   // 檢查study參數，若 s 參數是上述 study 情境，才需要 scrollingText 和 WatchDescription
   if (currentStudy=='study01' || currentStudy=='study02' || currentStudy=='study05' || currentStudy=='study05vn' || currentStudy=='study06' || (currentStudy=='study07' && gParam === 'ew') || (currentStudy=='study08' && gParam === 'ew')
-    || (currentStudy === 'study10' && ['nasr', 'ansr', 'hsd', 'lsd'].includes(gParam))) {
+    || (isStudy10Or13() && ['nasr', 'ansr', 'hsd', 'lsd'].includes(gParam))) {
     
     // 若 g 參數與 color 都存在於 marqueeData 中
     if (gParam && marqueeData[currentStudy] && marqueeData[currentStudy][gParam] && marqueeData[currentStudy][gParam][color]) {
@@ -1035,9 +1093,9 @@ function changeWatchColor(color) {
     loadWatchDescription(currentStudy, gParam, color);
   } 
 
-  // 若study情境是3, 4, 7, 8, 9, 10，需要依照點選 color 更新 videoId 以播放不同影片
+  // 若study情境是3, 4, 7, 8, 9, 10, 13，需要依照點選 color 更新 videoId 以播放不同影片
   if (currentStudy=='study03' || currentStudy=='study04' || (currentStudy=='study07' && gParam === 'av') || (currentStudy=='study08' && gParam === 'av') || currentStudy=='study09'
-    || (currentStudy === 'study10' && ['A', 'B', 'C', 'D'].includes(gParam)) ) {
+    || (isStudy10Or13() && ['A', 'B', 'C', 'D'].includes(gParam)) ) {
     // 根據 gParam 和 color 取得對應的影片 ID
     let videoId;
     if (videoData[gParam] && videoData[gParam][color]) {
@@ -1135,6 +1193,8 @@ function handleUrlParameters() {
     _settings.currentStudy = 'study11';
   } else if (studyParam === '12') {
     _settings.currentStudy = 'study12';
+  } else if (studyParam === '13') {
+    _settings.currentStudy = 'study13';
   } else {
     _settings.currentStudy = 'study01'; // 預設使用study01
   }
@@ -1163,7 +1223,7 @@ function handleUrlParameters() {
     _settings.currentWatchColor = 'leather';
     if (videoPlayer) videoPlayer.style.display = 'block';
   }
-  else if ( studyParam === '10') {
+  else if (isStudy10Or13()) {
     _settings.currentWatchColor = 'red';
     // 預設不顯示播放器，按 OK 時才依組別顯示（confirm_instructions）
     if (videoPlayer) videoPlayer.style.display = 'none';
@@ -1184,7 +1244,7 @@ function handleUrlParameters() {
   if ((studyParam === '1' || studyParam === '2' || 
     studyParam === '5' || studyParam === '5vn' || studyParam === '6' || 
     (studyParam === '7' && gParam === 'ew') || (studyParam === '8' && gParam === 'ew') || 
-    (studyParam === '10' && ['nasr', 'ansr', 'hsd', 'lsd'].includes(gParam))) 
+    (isStudy10Or13() && ['nasr', 'ansr', 'hsd', 'lsd'].includes(gParam))) 
     && gParam) {
     loadWatchDescription(_settings.currentStudy, gParam, _settings.currentWatchColor);
   }
@@ -1363,8 +1423,11 @@ function startCountdownTimer() {
 }
 
 window.addEventListener('load', function () {
-  // 有載入 camera-permission.js 的頁面（vto11.html、vto12.html）需先取得相機權限才啟動 AR
-  if (typeof ensureCameraPermission === 'function') {
+  if (hasPreloader()) {
+    // study13：全部檔案下載完成且取得相機權限後才啟動 AR
+    AssetPreloader.run().then(main);
+  } else if (typeof ensureCameraPermission === 'function') {
+    // 有載入 camera-permission.js 的頁面（vto11.html、vto12.html）需先取得相機權限才啟動 AR
     ensureCameraPermission().then(main);
   } else {
     main();
