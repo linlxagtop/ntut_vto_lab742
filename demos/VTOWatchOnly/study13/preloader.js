@@ -1,6 +1,6 @@
 /*
-  study13 準備階段：取得相機權限、下載完此組別的所有檔案並啟動 AR 後，才能開始實驗。
-  流程：run() 同時請求相機權限（camera-permission.js）與下載檔案（進度 0～95%）→ main() 啟動相機與模型 → finish()（100%，由 main.js 的 hide_loading 呼叫）
+  study13 準備階段：下載完此組別的所有檔案並啟動 AR 後，才能開始實驗。
+  流程：run() 下載檔案（進度 0～95%）→ main() 啟動相機與模型 → finish()（100%，由 main.js 的 hide_loading 呼叫）
   - 三款手錶模型：保留在記憶體，main.js 的 load_model 以 getModel() 取用，切換錶款不再下載
   - 影片（A、B、C、D 組）：存入 Cache Storage，播放時由 vto13-sw.js 提供
   - 其他（手部追蹤模型、環境光、評論、手錶描述）：先下載到瀏覽器快取
@@ -142,11 +142,9 @@ const AssetPreloader = (function () {
     });
   }
 
-  // 下載全部檔案並取得相機權限，兩者都完成才 resolve；下載失敗時只重新下載未完成的檔案
+  // 全部檔案下載完成才 resolve；失敗時只重新下載未完成的檔案
   async function run() {
     _assets = listAssets();
-    let isCameraReady = false;
-    const cameraReady = ensureCameraPermission().then(function () { isCameraReady = true; });
     const videoCacheReady = _assets.some(function (asset) { return asset.type === 'video'; })
       ? startVideoCache() : Promise.resolve();
 
@@ -163,10 +161,6 @@ const AssetPreloader = (function () {
     }
 
     await videoCacheReady;
-    if (!isCameraReady) {
-      setStatus('檔案已載入完成，請依上方說明允許使用相機');
-      await cameraReady;
-    }
     setStatus('正在啟動相機…');
   }
 

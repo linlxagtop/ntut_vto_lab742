@@ -1424,7 +1424,7 @@ function startCountdownTimer() {
 
 window.addEventListener('load', function () {
   if (hasPreloader()) {
-    // study13：全部檔案下載完成且取得相機權限後才啟動 AR
+    // study13：全部檔案下載完成後才啟動 AR
     AssetPreloader.run().then(main);
   } else if (typeof ensureCameraPermission === 'function') {
     // 有載入 camera-permission.js 的頁面（vto11.html、vto12.html）需先取得相機權限才啟動 AR
