@@ -116,11 +116,20 @@ const CameraStarter = (function () {
     return _video;
   }
 
+  // LINE 內建瀏覽器的 User-Agent 含有「Line/版本號」
+  function isLineBrowser() {
+    return /\bLine\//i.test(navigator.userAgent || '');
+  }
+
   function getMessage(err) {
-    switch (err && err.name) {
+    const name = err && err.name;
+    if (isLineBrowser() && ['NotAllowedError', 'SecurityError', 'PermissionTimeout', 'NotSupported'].includes(name)) {
+      return '請點選右下方三點改用瀏覽器開啟，謝謝';
+    }
+    switch (name) {
       case 'NotAllowedError':
       case 'SecurityError':
-        return '相機權限未開啟。請在瀏覽器或手機「設定」中，允許此瀏覽器（或 LINE）使用相機，再按「重試」。';
+        return '相機權限未開啟。請在瀏覽器或手機「設定」中，允許此瀏覽器使用相機，再按「重試」。';
       case 'PermissionTimeout':
         return '尚未取得相機權限。請按「重試」，並在跳出的視窗中選擇「允許」。';
       case 'NotFoundError':
