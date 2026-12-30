@@ -669,7 +669,7 @@ function load_model(threeLoadingManager){
 
 
 function start(three){
-  if (hasPreloader() && AssetPreloader.hasFailed()) return; // 已判定逾時並釋放相機，等待重試或略過
+  if (hasPreloader() && AssetPreloader.hasFailed()) return; // 已判定逾時並釋放相機，等待重試
 
   VTOCanvas.style.zIndex = 3; // fix a weird bug on iOS15 / safari
   
@@ -713,12 +713,12 @@ function hide_loading(){
   const domLoading = document.getElementById('loading');
   // Check if the loading element exists before trying to access its properties
   if (domLoading) {
-    if (hasPreloader()) AssetPreloader.finish(!_isARSkipped);
+    if (hasPreloader()) AssetPreloader.finish();
     domLoading.style.opacity = 0;
     
     // Show the changeCamera wrapper when loading is complete
     const changeCameraWrapper = document.getElementById('changeCameraWrapper');
-    if (changeCameraWrapper && !_isARSkipped) {
+    if (changeCameraWrapper) {
       changeCameraWrapper.style.display = 'block';
     }
     
@@ -767,19 +767,6 @@ function confirm_instructions(){
   const videoPlayer = document.getElementById('videoPlayer');
   if (videoPlayer) videoPlayer.style.display = getConfirmVideoId() ? 'block' : 'none';
   close_instructions();
-  // 略過 AR 時不會偵測到手臂，按 OK 即視同偵測到，開始體驗與倒數
-  if (_isARSkipped) callbackTrack({ isDetected: true });
-}
-
-// study13：相機或 AR 重試後仍無法啟動時，不使用 AR 直接進入實驗（由 AssetPreloader 呼叫）
-let _isARSkipped = false;
-function start_without_ar(){
-  _isARSkipped = true;
-  handleUrlParameters(); // main() 可能尚未執行
-  document.getElementById('canvases').style.display = 'none';
-  document.getElementById('instructionsAR').style.display = 'none';
-  document.getElementById('instructionsNoAR').style.display = 'block';
-  hide_loading();
 }
 
 // study10、11、12、13 目前組別對應的影片 ID；沒有影片的組別（評論組、音樂組）回傳 null
@@ -1067,7 +1054,7 @@ function changeWatchColor(color) {
     _settings.modelURL = currentModelSet[color];
     
     // 重新載入模型
-    if (!_isARSkipped) load_model(threeStuff.loadingManager);
+    load_model(threeStuff.loadingManager);
     
     // 更新當前顏色
     _settings.currentWatchColor = color;
@@ -1387,8 +1374,8 @@ function startCountdownTimer() {
     countdownWrapper.style.display = 'block';
   }
   
-  // 顯示切換鏡頭按鈕容器（略過 AR 時沒有相機可切換）
-  if (changeCameraWrapper && !_isARSkipped) {
+  // 顯示切換鏡頭按鈕容器
+  if (changeCameraWrapper) {
     changeCameraWrapper.style.display = 'block';
   }
   

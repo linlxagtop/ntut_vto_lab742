@@ -210,10 +210,9 @@
         background: #fff;
         transition: width 0.2s linear;
       }
-      #loadingAction,
-      #loadingSkip {
+      #loadingAction {
         display: none;
-        margin: 16px 4px 0;
+        margin-top: 16px;
         padding: 12px 28px;
         border: 1px solid white;
         border-radius: 4px;
@@ -463,23 +462,15 @@
         </div>
         <div id="loadingPercent">0%</div>
         <button id="loadingAction" type="button"></button>
-        <button id="loadingSkip" type="button">略過 AR，直接開始</button>
       </div>
     </div>
 
     <!-- instructions: -->
     <div id='instructions' class='modal'>
       <div>
-        <div id="instructionsAR">
-          <p style="font-size: 20pt;">請垂直舉起您的手腕並張開手掌</p>
-          系統將偵測手腕位置，進行AR手錶穿戴<br/>
-          <img src='assets/VTOWristGuidline500px.png' class="instructionsImg" /><br/>
-        </div>
-        <!-- 略過 AR 時改顯示此說明（main.js 的 start_without_ar） -->
-        <div id="instructionsNoAR" style="display: none;">
-          <p style="font-size: 20pt;">本次不使用相機試戴</p>
-          按 OK 後將直接開始，請觀看畫面中的內容<br/>
-        </div>
+        <p style="font-size: 20pt;">請垂直舉起您的手腕並張開手掌</p>
+        系統將偵測手腕位置，進行AR手錶穿戴<br/>
+        <img src='assets/VTOWristGuidline500px.png' class="instructionsImg" /><br/>
         <button class='instructionsOK' disabled onclick="confirm_instructions()">OK</button>
       </div>
     </div>
