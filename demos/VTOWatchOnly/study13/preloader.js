@@ -1,6 +1,6 @@
 /*
   study13 準備階段：下載完此組別的所有檔案並啟動 AR 後，才能開始實驗。
-  流程：run() 下載檔案（進度 0～95%）→ 使用者按「啟動相機」（camera-start.js）→ main(video) 啟動 AR 與模型 → finish()（100%，由 main.js 的 hide_loading 呼叫）
+  流程：run() 下載檔案（顯示轉圈圈）→ 使用者按「啟動相機」（camera-start.js）→ main(video) 啟動 AR 與模型 → finish()（由 main.js 的 hide_loading 呼叫）
   - 相機或 AR 啟動失敗時顯示原因與「重試」，需成功啟動才能開始實驗
   - 三款手錶模型：保留在記憶體，main.js 的 load_model 以 getModel() 取用，切換錶款不再下載
   - 影片（A、B、C、D 組）：存入 Cache Storage，播放時由 vto13-sw.js 提供
@@ -9,7 +9,6 @@
 */
 const AssetPreloader = (function () {
   const VIDEO_CACHE = 'study13-video'; // 需與 vto13-sw.js 相同
-  const DOWNLOAD_SHARE = 0.95;         // 下載佔進度條的比例，其餘為啟動相機與模型
   const STALL_TIMEOUT = 30000;         // 超過此時間（毫秒）沒有收到任何資料即視為失敗
 
   const START_TIMEOUT = 45000;         // 相機就緒後，AR 超過此時間（毫秒）仍未啟動即視為失敗
@@ -24,47 +23,34 @@ const AssetPreloader = (function () {
     return document.getElementById(id);
   }
 
-  function setProgress(ratio) {
-    const percent = Math.floor(ratio * 100);
-    getElement('loadingBarFill').style.width = percent + '%';
-    getElement('loadingBar').setAttribute('aria-valuenow', percent);
-    getElement('loadingPercent').textContent = percent + '%';
+  // 載入或啟動中顯示轉圈圈；等待使用者點按時隱藏
+  function setSpinner(isVisible) {
+    getElement('loadingSpinner').style.display = isVisible ? 'block' : 'none';
   }
 
   function setStatus(text) {
     getElement('loadingStatus').textContent = text;
   }
 
-  // weight：概略大小（MB），用來計算各檔案佔進度的比例
   function listAssets() {
     const group = new URLSearchParams(window.location.search).get('g');
     const assets = [];
-    const add = function (type, urls, weight) {
+    const add = function (type, urls) {
       new Set(urls).forEach(function (url) {
-        assets.push({ type: type, url: url, weight: weight, ratio: 0, isDone: false });
+        assets.push({ type: type, url: url, isDone: false });
       });
     };
-    add('model', Object.values(_settings.watchModelsMaterials), 16);
-    add('other', _settings.NNsPaths, 4);
-    add('other', ['assets/hotel_room_1k.hdr'], 1.5);
+    add('model', Object.values(_settings.watchModelsMaterials));
+    add('other', _settings.NNsPaths);
+    add('other', ['assets/hotel_room_1k.hdr']);
     if (['A', 'B', 'C', 'D'].includes(group)) {
-      add('video', Object.values(videoData[group]).map(getVideoUrl), 5.5);
+      add('video', Object.values(videoData[group]).map(getVideoUrl));
     }
     if (marqueeData.study13[group]) {
-      add('other', Object.values(marqueeData.study13[group]), 0.05);
-      add('other', ['study13/study13_intro.json'], 0.05);
+      add('other', Object.values(marqueeData.study13[group]));
+      add('other', ['study13/study13_intro.json']);
     }
     return assets;
-  }
-
-  function updateDownloadProgress() {
-    let loaded = 0;
-    let total = 0;
-    _assets.forEach(function (asset) {
-      loaded += asset.weight * asset.ratio;
-      total += asset.weight;
-    });
-    setProgress(DOWNLOAD_SHARE * loaded / total);
   }
 
   async function download(asset) {
@@ -80,20 +66,13 @@ const AssetPreloader = (function () {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      // 有壓縮（gzip）時 Content-Length 不是解壓後的大小，改用概略大小估算
-      const length = response.headers.get('content-encoding') ? 0 : Number(response.headers.get('content-length'));
-      const total = length || asset.weight * 1024 * 1024;
       const chunks = [];
-      let received = 0;
       const reader = response.body.getReader();
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         resetTimer();
         chunks.push(value);
-        received += value.length;
-        asset.ratio = Math.max(asset.ratio, Math.min(received / total, 0.99));
-        updateDownloadProgress();
       }
       const blob = new Blob(chunks);
       if (asset.type === 'model') {
@@ -102,8 +81,6 @@ const AssetPreloader = (function () {
         await storeVideo(asset.url, blob);
       }
       asset.isDone = true;
-      asset.ratio = 1;
-      updateDownloadProgress();
     } finally {
       clearTimeout(timer);
     }
@@ -137,6 +114,7 @@ const AssetPreloader = (function () {
 
   // 顯示訊息與按鈕，等使用者點按後 resolve
   function waitForTap(message, label) {
+    setSpinner(false);
     setStatus(message);
     const button = getElement('loadingAction');
     button.textContent = label;
@@ -144,6 +122,7 @@ const AssetPreloader = (function () {
     return new Promise(function (resolve) {
       button.onclick = function () {
         button.style.display = 'none';
+        setSpinner(true);
         resolve();
       };
     });
@@ -209,7 +188,6 @@ const AssetPreloader = (function () {
     if (_isFinished) return;
     _isFinished = true;
     clearTimeout(_startTimer);
-    setProgress(1);
     setStatus('載入完成');
     document.querySelector('.instructionsOK').disabled = false;
   }

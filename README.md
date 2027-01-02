@@ -28,11 +28,11 @@ This is a research project focused on Virtual Try-On (VTO) and avatar experiment
 
 Study11 與 Study12（`vto12.html?s=12&g=...&res=materials`，情境與媒體同 Study11）的手錶模型定義在 `main.js` 的 `watchModelsMaterialsOr`：red → `watchOr_red.glb`，gblue → `watchOr_gblue.glb`，leather → `watchOr_leather.glb`。其他使用 `res=materials` 的 study 仍使用 `watchModelsMaterials`。
 
-### Study13（Study10＋載入進度條）
+### Study13（Study10＋載入畫面）
 
-Study13 複製自 Study10，八個情境、模型、影片與問卷連結皆相同，進入 `demos/VTOWatchOnly/vto13.html?s=13&g=...&res=materials`（根目錄 `s13_start.html` 隨機分派，`s13_vto_*.html` 指定情境）。差別是實驗前會顯示載入進度條，該組別的三款模型與影片全部下載完成後才能按 OK 開始；下載失敗會顯示「重新載入」按鈕。下載完成後由使用者按「啟動相機」；相機或 AR 啟動失敗時顯示原因代碼與「重試」，需成功啟動才能開始實驗。
+Study13 複製自 Study10，八個情境、模型、影片與問卷連結皆相同，進入 `demos/VTOWatchOnly/vto13.html?s=13&g=...&res=materials`（根目錄 `s13_start.html` 隨機分派，`s13_vto_*.html` 指定情境）。差別是實驗前會顯示載入畫面（轉圈圈動畫），該組別的三款模型與影片全部下載完成後才能按 OK 開始；下載失敗會顯示「重新載入」按鈕。下載完成後由使用者按「啟動相機」；相機或 AR 啟動失敗時顯示原因代碼與「重試」，需成功啟動才能開始實驗。
 
-* `study13/preloader.js`：下載檔案與進度條。
+* `study13/preloader.js`：下載檔案與載入畫面（轉圈圈動畫）。
 * `study13/camera-start.js`：啟動相機、逾時與失敗原因說明；LINE 內建瀏覽器無法取得相機權限時，提示改用瀏覽器開啟。
 * `vto13-sw.js`：播放時提供已下載的影片（Service Worker，只作用於 `vto13.html`）。瀏覽器不支援時改為直接串流。
 

@@ -37,7 +37,7 @@
     <script src="./main.js"></script>
     <!-- study13 啟動相機（由 preloader.js 呼叫） -->
     <script src="./study13/camera-start.js"></script>
-    <!-- study13 載入進度條（main.js 於 load 時呼叫 AssetPreloader.run） -->
+    <!-- study13 載入畫面（main.js 於 load 時呼叫 AssetPreloader.run） -->
     <script src="./study13/preloader.js"></script>
 
     <link href="https://fonts.googleapis.com/css?family=Roboto&display=swap" rel="stylesheet" />
@@ -196,19 +196,18 @@
         width: 80%;
         max-width: 360px;
       }
-      #loadingBar {
-        height: 12px;
-        margin: 16px 0 8px;
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.25);
-        overflow: hidden;
+      #loadingSpinner {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 20px;
+        box-sizing: border-box;
+        border: 5px solid rgba(255, 255, 255, 0.25);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: loadingSpin 1s linear infinite;
       }
-      #loadingBarFill {
-        width: 0;
-        height: 100%;
-        border-radius: 6px;
-        background: #fff;
-        transition: width 0.2s linear;
+      @keyframes loadingSpin {
+        to { transform: rotate(360deg); }
       }
       #loadingAction {
         display: none;
@@ -456,11 +455,8 @@
     <!-- loading modal: -->
     <div id='loading' class='modal'>
       <div>
+        <div id="loadingSpinner" aria-hidden="true"></div>
         <div id="loadingStatus" role="status">實驗內容載入中，請稍候…</div>
-        <div id="loadingBar" role="progressbar" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div id="loadingBarFill"></div>
-        </div>
-        <div id="loadingPercent">0%</div>
         <button id="loadingAction" type="button"></button>
       </div>
     </div>
